@@ -6,6 +6,8 @@ import com.igot.cb.pores.util.Constants;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.*;
+import org.springframework.data.redis.connection.RedisConnection;
+import org.springframework.data.redis.connection.RedisConnectionFactory;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.data.redis.core.ValueOperations;
 
@@ -33,6 +35,13 @@ class CacheServiceTest {
 
     @Mock
     private RedisTemplate<String, String> redisDataTemplate;
+
+
+    @Mock
+    private RedisConnectionFactory connectionFactory;
+
+    @Mock
+    private RedisConnection redisConnection;
 
     @BeforeEach
     void setUp() throws Exception {
@@ -139,5 +148,39 @@ class CacheServiceTest {
         assertEquals(2, result.size());
         assertTrue(result.contains("val1"));
         assertTrue(result.contains("val2"));
+    }
+
+    @Test
+    void testRedisHealthy() {
+
+        when(redisTemplate.getConnectionFactory()).thenReturn(connectionFactory);
+        when(connectionFactory.getConnection()).thenReturn(redisConnection);
+        when(redisConnection.ping()).thenReturn("PONG");
+
+        boolean result = cacheService.isRedisHealthy();
+
+        assertTrue(result);
+    }
+
+    @Test
+    void testRedisUnhealthyWhenPingNotPong() {
+
+        when(redisTemplate.getConnectionFactory()).thenReturn(connectionFactory);
+        when(connectionFactory.getConnection()).thenReturn(redisConnection);
+        when(redisConnection.ping()).thenReturn("FAIL");
+
+        boolean result = cacheService.isRedisHealthy();
+
+        assertFalse(result);
+    }
+
+    @Test
+    void testRedisException() {
+
+        when(redisTemplate.getConnectionFactory()).thenThrow(new RuntimeException("Redis error"));
+
+        boolean result = cacheService.isRedisHealthy();
+
+        assertFalse(result);
     }
 }

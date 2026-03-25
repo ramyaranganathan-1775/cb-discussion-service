@@ -1,7 +1,10 @@
 package com.igot.cb.pores.elasticsearch.service;
 
 import co.elastic.clients.elasticsearch.ElasticsearchClient;
+import co.elastic.clients.elasticsearch._types.HealthStatus;
 import co.elastic.clients.elasticsearch._types.query_dsl.BoolQuery;
+import co.elastic.clients.elasticsearch.cluster.ElasticsearchClusterClient;
+import co.elastic.clients.elasticsearch.cluster.HealthResponse;
 import co.elastic.clients.elasticsearch.core.*;
 import co.elastic.clients.elasticsearch.core.search.Hit;
 import co.elastic.clients.elasticsearch.core.search.HitsMetadata;
@@ -47,6 +50,12 @@ class EsUtilServiceImplTest {
 
     @Mock
     private ObjectMapper objectMapper;
+
+    @Mock
+    private HealthResponse healthResponse;
+
+    @Mock
+    private ElasticsearchClusterClient clusterClient;
 
     @BeforeEach
     void setUp() {
@@ -298,5 +307,49 @@ class EsUtilServiceImplTest {
 
         // Assert
         assertSame(expectedMap, result); // Should return same object from cache
+    }
+
+    @Test
+    void isElasticsearchHealthy_HealthyStatus() throws Exception {
+        // Arrange
+        when(healthResponse.status()).thenReturn(HealthStatus.Green);
+
+        when(elasticsearchClient.cluster()).thenReturn(clusterClient);
+        when(clusterClient.health()).thenReturn(healthResponse);
+        // Act
+        boolean result = service.isElasticsearchHealthy();
+
+        // Assert
+        assertTrue(result);
+        verify(elasticsearchClient.cluster(), times(1)).health();
+    }
+
+    @Test
+    void isElasticsearchHealthy_UnhealthyStatus() throws Exception {
+        // Arrange
+        when(healthResponse.status()).thenReturn(HealthStatus.Red);
+        when(elasticsearchClient.cluster()).thenReturn(clusterClient);
+        when(clusterClient.health()).thenReturn(healthResponse);
+
+        // Act
+        boolean result = service.isElasticsearchHealthy();
+
+        // Assert
+        assertFalse(result);
+        verify(elasticsearchClient.cluster(), times(1)).health();
+    }
+
+    @Test
+    void isElasticsearchHealthy_Exception() throws Exception {
+        when(elasticsearchClient.cluster()).thenReturn(clusterClient);
+        // Arrange
+        when(elasticsearchClient.cluster().health()).thenThrow(new IOException("Connection failed"));
+
+        // Act
+        boolean result = service.isElasticsearchHealthy();
+
+        // Assert
+        assertFalse(result);
+        verify(elasticsearchClient.cluster(), times(1)).health();
     }
 }

@@ -81,4 +81,15 @@ public class CacheService {
     resultList.addAll(values);
     return resultList;
   }
+
+  public boolean isRedisHealthy() {
+    try {
+      String pong = redisTemplate.getConnectionFactory()
+              .getConnection()
+              .ping();
+      return "PONG".equalsIgnoreCase(pong);
+    } catch (Exception e) {
+      return false;
+    }
+  }
 }

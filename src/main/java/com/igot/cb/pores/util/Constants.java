@@ -293,6 +293,24 @@ public class Constants {
     public static final String LANGUAGE_DETECTION_CALL_FAILED = "languageDetectionCallFailed";
     public static final String FAILED_LOWERCASE = "failed";
     public static final String ENGLISH_LANGUAGE_CODE = "en";
+
+    public static final String API_HEALTH_CHECK = "api.health.check";
+    public static final String HEALTHY = "healthy";
+    public static final String CHECKS = "checks";
+    public static final String CASSANDRA_DB = "Cassandra Service";
+    public static final String TABLE_SYSTEM_SETTINGS = "system_settings";
+    public static final String RESULT = "result";
+
+    // Redis
+    public static final String REDIS_CACHE = "Redis cache";
+    public static final String POSTGRES_DB = "Postgres Service";
+    public static final String REDIS_PONG_RESPONSE = "PONG";
+    public static final String ELASTIC_SEARCH = "Elastic search Service";
+    public static final Boolean FALSE = false;
+    public static final Boolean TRUE = true;
+    public static final String ALL_HEALTH_CHECK = "Complete health check api";
+    public static final String ERR = "err";
+    public static final String KAFKA_SERVICE = "Kafka Service";
     private Constants() {
     }
 }
